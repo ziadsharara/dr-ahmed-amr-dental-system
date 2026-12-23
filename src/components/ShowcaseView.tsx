@@ -1,16 +1,14 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   Calendar,
   Check,
   Cloud,
-  Copy,
   FlaskConical,
   HardDrive,
   HeartPulse,
   LayoutDashboard,
-  MessageSquare,
   Package,
   ShieldCheck,
   Wallet,
@@ -20,7 +18,6 @@ import { BRAND_CONFIG } from '../config/brand';
 import {
   DEPLOYMENT_COMPARISON,
   MARKET_ALTERNATIVES,
-  OPTIONAL_ADDONS,
   PACKAGE_TIERS,
 } from '../data/showcaseContent';
 
@@ -35,37 +32,6 @@ export const ShowcaseView: React.FC<ShowcaseViewProps> = ({
 }) => {
   const isAr = lang === 'ar';
   const ArrowIcon = isAr ? ArrowLeft : ArrowRight;
-
-  // Package Selection
-  const [selectedTierId, setSelectedTierId] = useState<
-    'essential' | 'pro' | 'enterprise'
-  >('pro');
-  const [selectedAddons, setSelectedAddons] = useState<string[]>([
-    'hosting_support',
-  ]);
-  const [copied, setCopied] = useState(false);
-
-  const selectedTier =
-    PACKAGE_TIERS.find((t) => t.id === selectedTierId) || PACKAGE_TIERS[1];
-
-  const oneTimeAddons = OPTIONAL_ADDONS.filter(
-    (a) => selectedAddons.includes(a.id) && !a.isAnnual
-  ).reduce((s, a) => s + a.price, 0);
-
-  const annualAddons = OPTIONAL_ADDONS.filter(
-    (a) => selectedAddons.includes(a.id) && a.isAnnual
-  ).reduce((s, a) => s + a.price, 0);
-
-  const totalOneTime = selectedTier.price + oneTimeAddons;
-
-  const toggleAddon = (id: string) => {
-    setSelectedAddons((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    );
-  };
-
-  const formatEGP = (amount: number) =>
-    `${amount.toLocaleString('en-US')} ${isAr ? 'ج.م' : 'EGP'}`;
 
   const modules: {
     tab: DemoTab;
@@ -128,42 +94,6 @@ export const ShowcaseView: React.FC<ShowcaseViewProps> = ({
       },
     },
   ];
-
-  const buildSummaryText = () => {
-    const addonNames = OPTIONAL_ADDONS.filter((a) =>
-      selectedAddons.includes(a.id)
-    )
-      .map(
-        (a) =>
-          `- ${a.name[lang]} (${formatEGP(a.price)}${
-            a.isAnnual ? (isAr ? '/سنة' : '/yr') : ''
-          })`
-      )
-      .join('\n');
-
-    if (isAr) {
-      return `ملخص العرض — ${BRAND_CONFIG.systemName.ar}\nالباقة: ${selectedTier.name.ar} (${formatEGP(
-        selectedTier.price
-      )})\n${
-        addonNames ? `الإضافات:\n${addonNames}\n` : ''
-      }إجمالي التأسيس: ${formatEGP(totalOneTime)}${
-        annualAddons > 0 ? `\nاستضافة ودعم سنوي: ${formatEGP(annualAddons)}/سنة` : ''
-      }`;
-    }
-    return `Proposal Summary — ${BRAND_CONFIG.systemName.en}\nPackage: ${selectedTier.name.en} (${formatEGP(
-      selectedTier.price
-    )})\n${
-      addonNames ? `Add-ons:\n${addonNames}\n` : ''
-    }Total One-Time: ${formatEGP(totalOneTime)}${
-      annualAddons > 0 ? `\nAnnual Hosting & Support: ${formatEGP(annualAddons)}/yr` : ''
-    }`;
-  };
-
-  const handleCopy = () => {
-    navigator.clipboard?.writeText(buildSummaryText());
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
 
   return (
     <div className="bg-[#F5F7FB] pb-24">
@@ -470,193 +400,57 @@ export const ShowcaseView: React.FC<ShowcaseViewProps> = ({
         </div>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-3">
-          {PACKAGE_TIERS.map((tier) => {
-            const selected = tier.id === selectedTierId;
-            return (
-              <div
-                key={tier.id}
-                onClick={() => setSelectedTierId(tier.id)}
-                className={`flex cursor-pointer flex-col justify-between rounded-2xl border bg-white p-7 transition ${
-                  selected
-                    ? 'border-blue-600 ring-2 ring-blue-600/15 shadow-md'
-                    : 'border-slate-200 hover:border-slate-300'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-slate-500">
-                      {tier.bestFor[lang]}
+          {PACKAGE_TIERS.map((tier) => (
+            <div
+              key={tier.id}
+              className={`flex flex-col justify-between rounded-2xl border bg-white p-7 transition ${
+                tier.popular
+                  ? 'border-blue-600 ring-2 ring-blue-600/15 shadow-md'
+                  : 'border-slate-200'
+              }`}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-slate-500">
+                    {tier.bestFor[lang]}
+                  </span>
+                  {tier.popular && (
+                    <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
+                      {isAr ? 'موصى بها' : 'Recommended'}
                     </span>
-                    {tier.popular && (
-                      <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
-                        {isAr ? 'الأكثر طلباً' : 'Recommended'}
-                      </span>
-                    )}
-                  </div>
-
-                  <h3 className="mt-4 text-xl font-extrabold text-slate-900">
-                    {tier.name[lang]}
-                  </h3>
-                  <p className="mt-1.5 text-sm text-slate-500">
-                    {tier.tagline[lang]}
-                  </p>
-
-                  <div className="mt-6 flex items-baseline gap-2 border-y border-slate-100 py-5">
-                    <span className="tabular-nums text-4xl font-extrabold text-slate-900">
-                      {tier.price.toLocaleString('en-US')}
-                    </span>
-                    <span className="text-sm font-bold text-slate-500">
-                      {isAr ? 'ج.م — دفعة واحدة' : 'EGP — one-time'}
-                    </span>
-                  </div>
-
-                  <ul className="mt-6 space-y-3.5">
-                    {tier.features.map((f, idx) => (
-                      <li
-                        key={idx}
-                        className="flex items-start gap-3 text-sm leading-6 text-slate-700"
-                      >
-                        <Check className="mt-1 h-4 w-4 shrink-0 text-blue-600" />
-                        <span>{f[lang]}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  )}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setSelectedTierId(tier.id)}
-                  className={`no-print mt-8 w-full rounded-xl py-3 text-sm font-bold transition ${
-                    selected
-                      ? 'bg-blue-600 text-white hover:bg-blue-700'
-                      : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
-                  }`}
-                >
-                  {selected
-                    ? isAr
-                      ? 'الباقة المختارة'
-                      : 'Selected Package'
-                    : isAr
-                    ? 'اختيار الباقة'
-                    : 'Select Package'}
-                </button>
-              </div>
-            );
-          })}
-        </div>
+                <h3 className="mt-4 text-xl font-extrabold text-slate-900">
+                  {tier.name[lang]}
+                </h3>
+                <p className="mt-1.5 text-sm text-slate-500">
+                  {tier.tagline[lang]}
+                </p>
 
-        {/* Add-ons + Summary */}
-        <div className="mt-8 grid gap-6 lg:grid-cols-12">
-          <div className="card-surface p-7 lg:col-span-7">
-            <h3 className="text-base font-extrabold text-slate-900">
-              {isAr ? 'إضافات اختيارية' : 'Optional Add-ons'}
-            </h3>
-            <div className="mt-5 divide-y divide-slate-100">
-              {OPTIONAL_ADDONS.map((addon) => {
-                const checked = selectedAddons.includes(addon.id);
-                return (
-                  <label
-                    key={addon.id}
-                    className="flex cursor-pointer items-start justify-between gap-4 py-4 first:pt-0 last:pb-0"
-                  >
-                    <div className="flex items-start gap-3.5">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleAddon(addon.id)}
-                        className="mt-1 h-4 w-4 rounded accent-blue-600"
-                      />
-                      <div>
-                        <div className="text-sm font-bold text-slate-900">
-                          {addon.name[lang]}
-                        </div>
-                        <div className="mt-0.5 text-xs leading-6 text-slate-500">
-                          {addon.desc[lang]}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="tabular-nums shrink-0 text-end text-sm font-extrabold text-slate-900">
-                      +{formatEGP(addon.price)}
-                      {addon.isAnnual && (
-                        <div className="text-xs font-medium text-slate-500">
-                          {isAr ? 'سنوياً' : '/ year'}
-                        </div>
-                      )}
-                    </div>
-                  </label>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="card-surface flex flex-col justify-between p-7 lg:col-span-5">
-            <div>
-              <div className="text-xs font-bold text-slate-400">
-                {isAr ? 'ملخص العرض المختار' : 'Selected Proposal Summary'}
-              </div>
-              <div className="mt-1.5 text-lg font-extrabold text-slate-900">
-                {selectedTier.name[lang]}
-              </div>
-
-              <div className="mt-5 space-y-3 border-y border-slate-100 py-5 text-sm">
-                <div className="flex justify-between text-slate-600">
-                  <span>{isAr ? 'الباقة الأساسية' : 'Base Package'}</span>
-                  <span className="tabular-nums font-bold text-slate-900">
-                    {formatEGP(selectedTier.price)}
+                <div className="mt-6 flex items-baseline gap-2 border-y border-slate-100 py-5">
+                  <span className="tabular-nums text-4xl font-extrabold text-slate-900">
+                    {tier.price.toLocaleString('en-US')}
+                  </span>
+                  <span className="text-sm font-bold text-slate-500">
+                    {isAr ? 'ج.م — دفعة واحدة' : 'EGP — one-time'}
                   </span>
                 </div>
-                {oneTimeAddons > 0 && (
-                  <div className="flex justify-between text-slate-600">
-                    <span>{isAr ? 'إضافات مرة واحدة' : 'One-Time Add-ons'}</span>
-                    <span className="tabular-nums font-bold text-slate-900">
-                      {formatEGP(oneTimeAddons)}
-                    </span>
-                  </div>
-                )}
-                <div className="flex justify-between pt-2 text-base font-extrabold text-slate-900">
-                  <span>{isAr ? 'إجمالي التأسيس' : 'Total One-Time'}</span>
-                  <span className="tabular-nums text-blue-600">
-                    {formatEGP(totalOneTime)}
-                  </span>
-                </div>
-                {annualAddons > 0 && (
-                  <div className="flex justify-between text-xs text-slate-500">
-                    <span>{isAr ? 'استضافة ودعم سنوي' : 'Annual Hosting & Support'}</span>
-                    <span className="tabular-nums font-bold text-slate-700">
-                      {formatEGP(annualAddons)} / {isAr ? 'سنة' : 'yr'}
-                    </span>
-                  </div>
-                )}
+
+                <ul className="mt-6 space-y-3.5">
+                  {tier.features.map((f, idx) => (
+                    <li
+                      key={idx}
+                      className="flex items-start gap-3 text-sm leading-6 text-slate-700"
+                    >
+                      <Check className="mt-1 h-4 w-4 shrink-0 text-blue-600" />
+                      <span>{f[lang]}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-
-              <p className="mt-4 text-xs leading-6 text-slate-500">
-                {isAr
-                  ? 'خطة الدفع: 40% تعاقد • 30% نسخة تجريبية • 30% عند الإطلاق والتدريب. يشمل 3 شهور دعم مجاني.'
-                  : 'Milestones: 40% kickoff • 30% staging • 30% launch & training. Includes 3 months free support.'}
-              </p>
             </div>
-
-            <div className="no-print mt-6 flex gap-2.5">
-              <a
-                href={`https://wa.me/${BRAND_CONFIG.whatsappNumber}?text=${encodeURIComponent(
-                  buildSummaryText()
-                )}`}
-                target="_blank"
-                rel="noreferrer"
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
-              >
-                <MessageSquare className="h-4 w-4" />
-                <span>{isAr ? 'إرسال عبر واتساب' : 'Send via WhatsApp'}</span>
-              </a>
-              <button
-                onClick={handleCopy}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50"
-              >
-                <Copy className="h-4 w-4" />
-                <span>{copied ? (isAr ? 'تم' : 'Copied') : isAr ? 'نسخ' : 'Copy'}</span>
-              </button>
-            </div>
-          </div>
+          ))}
         </div>
 
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-6 text-sm text-slate-500">
