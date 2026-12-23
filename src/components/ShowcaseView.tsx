@@ -128,7 +128,7 @@ export const ShowcaseView: React.FC<ShowcaseViewProps> = ({
               href="#packages"
               className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-7 py-3.5 text-base font-bold text-slate-800 transition hover:bg-slate-50"
             >
-              <span>{isAr ? 'الباقات والأسعار' : 'Packages & Pricing'}</span>
+              <span>{isAr ? 'الباقات والمميزات' : 'Packages & Scope'}</span>
             </a>
           </div>
 
@@ -136,10 +136,10 @@ export const ShowcaseView: React.FC<ShowcaseViewProps> = ({
           <div className="mx-auto mt-14 grid max-w-3xl grid-cols-3 gap-6 border-t border-slate-100 pt-8">
             <div>
               <div className="tabular-nums text-2xl font-extrabold text-slate-900 sm:text-3xl">
-                25k – 60k
+                100%
               </div>
               <div className="mt-1 text-sm text-slate-500">
-                {isAr ? 'ج.م — امتلاك دائم' : 'EGP — one-time ownership'}
+                {isAr ? 'ملكية كاملة للبرنامج والبيانات' : 'Full software & data ownership'}
               </div>
             </div>
             <div>
@@ -388,15 +388,20 @@ export const ShowcaseView: React.FC<ShowcaseViewProps> = ({
         </div>
       </section>
 
-      {/* PRICING TIERS */}
+      {/* PACKAGES & SCOPE */}
       <section id="packages" className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
         <div className="max-w-2xl">
           <p className="text-sm font-bold text-blue-600">
-            {isAr ? 'الباقات والأسعار' : 'Pricing & Packages'}
+            {isAr ? 'الباقات ونطاق العمل' : 'Packages & Deliverables'}
           </p>
           <h2 className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">
-            {isAr ? 'اختر الباقة المناسبة لحجم العيادة' : 'Choose the right tier for your clinic'}
+            {isAr ? 'اختر النطاق المناسب لعيادة د. أحمد عمرو' : 'Choose the right scope for your clinic'}
           </h2>
+          <p className="mt-2 text-sm text-slate-600">
+            {isAr
+              ? 'يتم الاتفاق على التكلفة النهائية خلال النقاش بناءً على الباقة المختارة وطريقة التشغيل (Cloud أو On-Premise).'
+              : 'Investment and payment terms are discussed and tailored during our meeting based on scope and deployment.'}
+          </p>
         </div>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-3">
@@ -428,12 +433,11 @@ export const ShowcaseView: React.FC<ShowcaseViewProps> = ({
                   {tier.tagline[lang]}
                 </p>
 
-                <div className="mt-6 flex items-baseline gap-2 border-y border-slate-100 py-5">
-                  <span className="tabular-nums text-4xl font-extrabold text-slate-900">
-                    {tier.price.toLocaleString('en-US')}
-                  </span>
-                  <span className="text-sm font-bold text-slate-500">
-                    {isAr ? 'ج.م — دفعة واحدة' : 'EGP — one-time'}
+                <div className="mt-5 border-y border-slate-100 py-3.5">
+                  <span className="text-sm font-bold text-blue-600">
+                    {isAr
+                      ? 'التكلفة: تُحدد خلال النقاش'
+                      : 'Pricing: Tailored during discussion'}
                   </span>
                 </div>
 

@@ -13,8 +13,8 @@ export const BRAND_CONFIG = {
     en: 'Dr. Ahmed Amr',
   },
   preparedFor: {
-    ar: 'عرض فني ومالي مُعدّ خصيصاً لـ د. أحمد عمرو',
-    en: 'Custom Proposal Prepared for Dr. Ahmed Amr',
+    ar: 'عرض فني ودراسة سوق مُعدّ خصيصاً لـ د. أحمد عمرو',
+    en: 'Custom Proposal & Market Study Prepared for Dr. Ahmed Amr',
   },
   phone: '+20 100 000 0000',
   whatsappNumber: '201000000000',

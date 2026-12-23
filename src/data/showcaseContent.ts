@@ -179,8 +179,8 @@ export const MARKET_ALTERNATIVES: {
     name: { ar: 'نظامنا الخاص (عيادة د. أحمد عمرو)', en: 'Our Custom System (Dr. Ahmed Amr)' },
     type: { ar: 'تملك دائم (Cloud أو On-Premise)', en: 'Full Ownership (Cloud or On-Premise)' },
     pricing: {
-      ar: '25,000 / 40,000 / 60,000 ج.م دفعة واحدة للبرنامج (صفر اشتراكات مع On-Premise • أو اشتراك استضافة سنوي ~4,500 ج مع Cloud)',
-      en: '25k / 40k / 60k EGP one-time for software (0 recurring for On-Premise • ~4,500 EGP/yr hosting subscription if Cloud)',
+      ar: 'تملك دائم للبرنامج (يُحدد الاستثمار خلال النقاش حسب الباقة ونظام التشغيل Cloud أو On-Premise)',
+      en: 'Full software ownership (tailored during discussion based on scope & Cloud/On-Premise)',
     },
     pros: {
       ar: 'ملكية 100% للبيانات، متفصل لكرسي واحد بدون زحمة، معامل + مخزن بصلاحية + صافي أرباح، AR/EN',
@@ -223,10 +223,10 @@ export const DEPLOYMENT_COMPARISON: {
       { ar: 'يدعم صفحة الحجز الأونلاين وتذكيرات الواتساب الأوتوماتيك بشكل مباشر', en: 'Enables online booking portal & automated WhatsApp reminders natively' },
     ],
     considerations: [
-      { ar: 'يوجد اشتراك استضافة وسيرفر ودومين دوري (سنوي ~4,500 ج.م أو شهري) — بخلاف البرنامج نفسه المملوك بالكامل للعيادة', en: 'Requires a recurring cloud server & domain subscription (~4,500 EGP/yr or monthly) — separate from software ownership' },
+      { ar: 'يوجد اشتراك استضافة وسيرفر ودومين دوري (سنوي أو شهري) — بخلاف البرنامج نفسه المملوك بالكامل للعيادة', en: 'Requires a recurring cloud server & domain subscription (annual or monthly) — separate from software ownership' },
       { ar: 'يحتاج اتصال إنترنت بالعيادة (يعمل حتى على باقة موبايل 4G كبديل عند انقطاع الراوتر)', en: 'Requires internet connection (works smoothly even over 4G mobile hotspot)' },
     ],
-    costNote: { ar: 'يتضمن اشتراك سيرفر سحابي دوري (~4,500 ج.م/سنة) • موصى به لسهولة المتابعة والأمان', en: 'Includes recurring cloud hosting subscription (~4,500 EGP/yr) • Recommended for remote access & backups' },
+    costNote: { ar: 'يتضمن اشتراك سيرفر سحابي دوري (يُحدد خلال النقاش) • موصى به لسهولة المتابعة والأمان', en: 'Includes recurring cloud hosting subscription (discussed in meeting) • Recommended for remote access & backups' },
   },
   {
     id: 'onprem',
