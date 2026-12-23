@@ -382,14 +382,12 @@ export const PatientsTab: React.FC<PatientsTabProps> = ({
                 <tr className="border-b border-slate-100 bg-slate-50/70 text-xs text-slate-500">
                   <th className="px-6 py-3.5 text-start font-bold">{isAr ? 'السِنّة' : 'Tooth'}</th>
                   <th className="px-6 py-3.5 text-start font-bold">{isAr ? 'الإجراء الطبي' : 'Procedure'}</th>
-                  <th className="px-6 py-3.5 text-start font-bold">{isAr ? 'الطبيب' : 'Doctor'}</th>
                   <th className="px-6 py-3.5 text-end font-bold">{isAr ? 'السعر' : 'Fee'}</th>
                   <th className="px-6 py-3.5 text-end font-bold">{isAr ? 'الحالة' : 'Status'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {patient.treatments.map((tr) => {
-                  const doc = doctors.find((d) => d.id === tr.doctorId);
                   const st = statusMeta(tr.status);
                   return (
                     <tr key={tr.id} className="hover:bg-slate-50/60">
@@ -405,9 +403,6 @@ export const PatientsTab: React.FC<PatientsTabProps> = ({
                         {tr.notes && (
                           <div className="mt-0.5 text-xs text-slate-500">{tr.notes}</div>
                         )}
-                      </td>
-                      <td className="px-6 py-4 text-slate-600">
-                        {doc ? (isAr ? doc.nameAr : doc.nameEn) : '—'}
                       </td>
                       <td className="tabular-nums px-6 py-4 text-end font-bold text-slate-900">
                         {formatEGP(tr.price)}
@@ -663,23 +658,6 @@ export const PatientsTab: React.FC<PatientsTabProps> = ({
                     className="tabular-nums w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-bold outline-none focus:border-blue-600"
                   />
                 </div>
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-bold text-slate-500">
-                  {isAr ? 'الطبيب المعالج' : 'Doctor'}
-                </label>
-                <select
-                  value={procDoctorId}
-                  onChange={(e) => setProcDoctorId(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-blue-600"
-                >
-                  {doctors.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {isAr ? d.nameAr : d.nameEn}
-                    </option>
-                  ))}
-                </select>
               </div>
 
               <div>

@@ -336,7 +336,7 @@ export const DemoAppView: React.FC<DemoAppViewProps> = ({
     {
       id: 'appointments',
       icon: <Calendar className="h-5 w-5" />,
-      ar: 'جدول الكراسي',
+      ar: 'جدول المواعيد',
       en: 'Schedule',
       badge: appointments.filter((a) => a.status !== 'completed').length,
     },
@@ -363,8 +363,8 @@ export const DemoAppView: React.FC<DemoAppViewProps> = ({
     {
       id: 'finance',
       icon: <Wallet className="h-5 w-5" />,
-      ar: 'الخزنة والنسب',
-      en: 'Finance',
+      ar: 'الخزنة والأرباح',
+      en: 'Finance & Profit',
     },
   ];
 

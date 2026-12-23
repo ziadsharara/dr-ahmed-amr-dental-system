@@ -340,12 +340,7 @@ interface AppointmentsTabProps {
   onOpenPatient: (patientId: string) => void;
 }
 
-const TIME_SLOTS = ['03:00 PM', '04:00 PM', '04:45 PM', '05:30 PM', '06:30 PM'];
-const CHAIRS = [
-  { id: 'Chair 1', ar: 'كرسي 1', en: 'Chair 1', doctorId: 'doc-1' },
-  { id: 'Chair 2', ar: 'كرسي 2', en: 'Chair 2', doctorId: 'doc-2' },
-  { id: 'Chair 3', ar: 'كرسي 3', en: 'Chair 3', doctorId: 'doc-3' },
-];
+const TIME_SLOTS = ['03:00 PM', '04:00 PM', '04:45 PM', '05:30 PM', '06:30 PM', '07:15 PM'];
 
 export const AppointmentsTab: React.FC<AppointmentsTabProps> = ({
   lang,
@@ -362,17 +357,13 @@ export const AppointmentsTab: React.FC<AppointmentsTabProps> = ({
   const [showAdd, setShowAdd] = useState(false);
 
   const [patId, setPatId] = useState(patients[0]?.id || 'pat-1');
-  const [docId, setDocId] = useState(doctors[0]?.id || 'doc-1');
-  const [chair, setChair] = useState('Chair 1');
   const [time, setTime] = useState('06:30 PM');
   const [typeText, setTypeText] = useState('كشف ومتابعة خطة علاج');
 
+  const mainDoctor = doctors[0];
   const drawerApt = appointments.find((a) => a.id === drawerAptId) || null;
   const drawerPatient = drawerApt
     ? patients.find((p) => p.id === drawerApt.patientId)
-    : null;
-  const drawerDoctor = drawerApt
-    ? doctors.find((d) => d.id === drawerApt.doctorId)
     : null;
   const drawerLab = drawerApt
     ? labOrders.find((l) => l.patientId === drawerApt.patientId && l.status !== 'delivered')
@@ -382,8 +373,8 @@ export const AppointmentsTab: React.FC<AppointmentsTabProps> = ({
     e.preventDefault();
     onAddAppointment({
       patientId: patId,
-      doctorId: docId,
-      chair,
+      doctorId: mainDoctor?.id || 'doc-1',
+      chair: 'Chair 1',
       time,
       date: '2026-12-23',
       typeAr: typeText,
@@ -405,12 +396,14 @@ export const AppointmentsTab: React.FC<AppointmentsTabProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-extrabold text-slate-900">
-            {isAr ? 'جدول الكراسي اليومي — الأربعاء 23 ديسمبر' : 'Daily Chair Schedule — Wed, Dec 23'}
+            {isAr
+              ? 'جدول مواعيد اليوم — عيادة د. أحمد عمرو'
+              : "Today's Schedule — Dr. Ahmed Amr"}
           </h2>
           <p className="mt-0.5 text-sm text-slate-500">
             {isAr
-              ? 'اضغط على أي موعد لعرض التفاصيل أو أي خانة فاضية لحجز موعد جديد'
-              : 'Click any appointment to manage check-in, or click an open slot to book'}
+              ? 'الأربعاء 23 ديسمبر • اضغط على أي موعد لإدارة الحالة أو اضغط على أي موعد فاضي للحجز'
+              : 'Wed, Dec 23 • Click any appointment to manage check-in, or click an open slot to book'}
           </p>
         </div>
         <button
@@ -422,118 +415,121 @@ export const AppointmentsTab: React.FC<AppointmentsTabProps> = ({
         </button>
       </div>
 
-      {/* FULL-WIDTH SPACIOUS CHAIR MATRIX */}
-      <div className="card-surface overflow-x-auto">
-        <div className="min-w-[780px]">
-          <div className="grid grid-cols-[100px_1fr_1fr_1fr] border-b border-slate-100 bg-slate-50/80 text-sm">
-            <div className="border-e border-slate-100 px-4 py-4 text-xs font-bold text-slate-400">
-              {isAr ? 'الوقت' : 'TIME'}
-            </div>
-            {CHAIRS.map((c) => {
-              const doc = doctors.find((d) => d.id === c.doctorId);
-              return (
-                <div
-                  key={c.id}
-                  className="border-e border-slate-100 px-5 py-3.5 last:border-e-0"
-                >
-                  <div className="font-extrabold text-slate-900">
-                    {isAr ? c.ar : c.en}
-                  </div>
-                  <div className="text-xs text-slate-500">
-                    {doc ? (isAr ? doc.nameAr : doc.nameEn) : ''}
-                  </div>
+      {/* CLEAN SINGLE-CHAIR DAILY TIMELINE */}
+      <div className="card-surface divide-y divide-slate-100 overflow-hidden">
+        {TIME_SLOTS.map((slot) => {
+          const apt = appointments.find((a) => a.time === slot);
+          if (!apt) {
+            return (
+              <div
+                key={slot}
+                className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 transition hover:bg-blue-50/30"
+              >
+                <div className="flex items-center gap-5">
+                  <span
+                    dir="ltr"
+                    className="tabular-nums inline-block w-20 text-sm font-bold text-slate-400"
+                  >
+                    {slot}
+                  </span>
+                  <span className="text-sm text-slate-400">
+                    {isAr ? 'موعد متاح للحجز' : 'Available time slot'}
+                  </span>
                 </div>
-              );
-            })}
-          </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTime(slot);
+                    setShowAdd(true);
+                  }}
+                  className="rounded-xl border border-dashed border-slate-300 px-3.5 py-1.5 text-xs font-bold text-slate-600 transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700"
+                >
+                  + {isAr ? 'حجز في هذا التوقيت' : 'Book Slot'}
+                </button>
+              </div>
+            );
+          }
 
-          {TIME_SLOTS.map((slot) => (
+          const pat = patients.find((p) => p.id === apt.patientId);
+          const st = APT_STATUS_META[apt.status];
+          const lab = labOrders.find(
+            (l) => l.patientId === apt.patientId && l.status !== 'delivered'
+          );
+
+          return (
             <div
               key={slot}
-              className="grid grid-cols-[100px_1fr_1fr_1fr] border-b border-slate-100 last:border-b-0"
+              onClick={() => setDrawerAptId(apt.id)}
+              className={`flex cursor-pointer flex-wrap items-center justify-between gap-4 border-s-4 bg-white px-6 py-4 transition hover:bg-slate-50/70 ${st.border}`}
             >
-              <div className="tabular-nums border-e border-slate-100 bg-slate-50/40 px-4 py-5 text-xs font-bold text-slate-500">
-                <span dir="ltr" className="inline-block">
+              <div className="flex flex-wrap items-center gap-5">
+                <span
+                  dir="ltr"
+                  className="tabular-nums inline-block w-20 rounded-xl bg-slate-100 px-3 py-1.5 text-center text-xs font-extrabold text-slate-800"
+                >
                   {slot}
                 </span>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="text-base font-extrabold text-slate-900">
+                      {pat ? (isAr ? pat.nameAr : pat.nameEn) : '—'}
+                    </span>
+                    <span className="text-xs font-semibold text-slate-400">
+                      {pat?.phone}
+                    </span>
+                    {lab && (
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-0.5 text-xs font-bold ${
+                          lab.status === 'ready'
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : 'bg-amber-50 text-amber-700'
+                        }`}
+                      >
+                        <FlaskConical className="h-3.5 w-3.5" />
+                        {lab.status === 'ready'
+                          ? isAr
+                            ? 'شغل المعمل جاهز'
+                            : 'Lab Ready'
+                          : isAr
+                          ? 'بانتظار المعمل'
+                          : 'Lab Pending'}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-0.5 text-sm text-slate-600">
+                    {isAr ? apt.typeAr : apt.typeEn}
+                  </div>
+                </div>
               </div>
 
-              {CHAIRS.map((c) => {
-                const apt = appointments.find(
-                  (a) => a.chair === c.id && a.time === slot
-                );
-                if (!apt) {
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => {
-                        setChair(c.id);
-                        setDocId(c.doctorId);
-                        setTime(slot);
-                        setShowAdd(true);
-                      }}
-                      className="flex min-h-[96px] items-center justify-center border-e border-slate-100 p-3 text-xs font-bold text-transparent transition hover:bg-blue-50/40 hover:text-blue-600 last:border-e-0"
-                    >
-                      + {isAr ? 'حجز موعد' : 'Book Slot'}
-                    </button>
-                  );
-                }
-
-                const pat = patients.find((p) => p.id === apt.patientId);
-                const st = APT_STATUS_META[apt.status];
-                const lab = labOrders.find(
-                  (l) => l.patientId === apt.patientId && l.status !== 'delivered'
-                );
-
-                return (
-                  <div
-                    key={c.id}
-                    className="border-e border-slate-100 p-2.5 last:border-e-0"
+              <div
+                className="flex items-center gap-2.5"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${st.pill}`}
+                >
+                  <span className={`h-1.5 w-1.5 rounded-full ${st.dot}`} />
+                  {st[lang]}
+                </span>
+                {apt.status !== 'completed' && (
+                  <button
+                    onClick={() => onAdvanceAppointment(apt.id)}
+                    className="rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
                   >
-                    <button
-                      type="button"
-                      onClick={() => setDrawerAptId(apt.id)}
-                      className={`w-full rounded-xl border border-slate-200 border-s-4 bg-white p-3.5 text-start shadow-2xs transition hover:border-blue-300 hover:shadow-sm ${st.border}`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="truncate text-sm font-extrabold text-slate-900">
-                          {pat ? (isAr ? pat.nameAr : pat.nameEn) : '—'}
-                        </span>
-                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${st.pill}`}>
-                          {st[lang]}
-                        </span>
-                      </div>
-                      <div className="mt-1 truncate text-xs text-slate-600">
-                        {isAr ? apt.typeAr : apt.typeEn}
-                      </div>
-                      {lab && (
-                        <div className="mt-2">
-                          <span
-                            className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-bold ${
-                              lab.status === 'ready'
-                                ? 'bg-emerald-50 text-emerald-700'
-                                : 'bg-amber-50 text-amber-700'
-                            }`}
-                          >
-                            <FlaskConical className="h-3 w-3" />
-                            {lab.status === 'ready'
-                              ? isAr
-                                ? 'شغل المعمل جاهز'
-                                : 'Lab Ready'
-                              : isAr
-                              ? 'بانتظار المعمل'
-                              : 'Lab Pending'}
-                          </span>
-                        </div>
-                      )}
-                    </button>
-                  </div>
-                );
-              })}
+                    {isAr ? st.nextAr : st.nextEn}
+                  </button>
+                )}
+                <button
+                  onClick={() => setDrawerAptId(apt.id)}
+                  className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200"
+                >
+                  {isAr ? 'التفاصيل' : 'Details'}
+                </button>
+              </div>
             </div>
-          ))}
-        </div>
+          );
+        })}
       </div>
 
       {/* SLIDE-OVER APPOINTMENT DRAWER */}
@@ -560,21 +556,21 @@ export const AppointmentsTab: React.FC<AppointmentsTabProps> = ({
 
               <div className="space-y-3 rounded-2xl bg-slate-50 p-4 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-slate-500">{isAr ? 'الوقت والكرسي' : 'Slot & Chair'}</span>
-                  <span className="tabular-nums font-bold text-slate-900">
-                    {drawerApt.time} • {drawerApt.chair}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">{isAr ? 'الطبيب' : 'Doctor'}</span>
-                  <span className="font-bold text-slate-900">
-                    {drawerDoctor ? (isAr ? drawerDoctor.nameAr : drawerDoctor.nameEn) : '—'}
+                  <span className="text-slate-500">{isAr ? 'الموعد' : 'Time Slot'}</span>
+                  <span dir="ltr" className="tabular-nums inline-block font-bold text-slate-900">
+                    {drawerApt.time}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">{isAr ? 'الإجراء' : 'Visit'}</span>
                   <span className="font-bold text-slate-900">
                     {isAr ? drawerApt.typeAr : drawerApt.typeEn}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">{isAr ? 'الحالة' : 'Status'}</span>
+                  <span className="font-bold text-slate-900">
+                    {APT_STATUS_META[drawerApt.status][lang]}
                   </span>
                 </div>
               </div>
@@ -600,8 +596,11 @@ export const AppointmentsTab: React.FC<AppointmentsTabProps> = ({
                     </span>
                   </div>
                   <div className="mt-1 text-xs opacity-80">
-                    {isAr ? drawerLab.workTypeAr : drawerLab.workTypeEn} (#
-                    {drawerLab.toothNumber} • {drawerLab.shade})
+                    {isAr ? drawerLab.workTypeAr : drawerLab.workTypeEn} (
+                    <span dir="ltr" className="inline-block">
+                      #{drawerLab.toothNumber} • {drawerLab.shade}
+                    </span>
+                    )
                   </div>
                 </div>
               )}
@@ -679,52 +678,18 @@ export const AppointmentsTab: React.FC<AppointmentsTabProps> = ({
                   ))}
                 </select>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="mb-1.5 block text-xs font-bold text-slate-600">
-                    {isAr ? 'الكرسي' : 'Chair'}
-                  </label>
-                  <select
-                    value={chair}
-                    onChange={(e) => setChair(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5"
-                  >
-                    {CHAIRS.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.id}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-bold text-slate-600">
-                    {isAr ? 'الوقت' : 'Time'}
-                  </label>
-                  <select
-                    value={time}
-                    onChange={(e) => setTime(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5"
-                  >
-                    {TIME_SLOTS.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
               <div>
                 <label className="mb-1.5 block text-xs font-bold text-slate-600">
-                  {isAr ? 'الطبيب' : 'Doctor'}
+                  {isAr ? 'الوقت' : 'Time Slot'}
                 </label>
                 <select
-                  value={docId}
-                  onChange={(e) => setDocId(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5"
+                  value={time}
+                  onChange={(e) => setTime(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 font-semibold"
                 >
-                  {doctors.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {isAr ? d.nameAr : d.nameEn}
+                  {TIME_SLOTS.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
                     </option>
                   ))}
                 </select>
@@ -847,76 +812,93 @@ export const FinanceTab: React.FC<FinanceTabProps> = ({
         </div>
       </div>
 
-      {/* Doctor Commissions */}
+      {/* Solo Clinic Net Profit Summary */}
       <div className="card-surface overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-6 py-4">
           <h3 className="text-base font-extrabold text-slate-900">
-            {isAr ? 'نسب ومستحقات الأطباء' : 'Doctor Commissions'}
+            {isAr
+              ? 'تقرير صافي أرباح العيادة (بعد المعامل والمصروفات)'
+              : 'Clinic Net Profit Summary (After Labs & Expenses)'}
           </h3>
           <span className="text-xs font-semibold text-slate-500">
-            {isAr ? 'المعادلة: (إجمالي الشغل − المعمل) × النسبة%' : '(Gross − Lab) × Rate%'}
+            {isAr ? 'عيادة د. أحمد عمرو' : 'Dr. Ahmed Amr Clinic'}
           </span>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[680px] text-start text-sm">
+          <table className="w-full min-w-[600px] text-start text-sm">
             <thead>
               <tr className="border-b border-slate-100 bg-slate-50/70 text-xs text-slate-500">
-                <th className="px-6 py-3.5 text-start font-bold">{isAr ? 'الطبيب' : 'Doctor'}</th>
-                <th className="px-6 py-3.5 text-end font-bold">{isAr ? 'إجمالي الشغل' : 'Production'}</th>
-                <th className="px-6 py-3.5 text-end font-bold">{isAr ? 'خصم المعمل' : 'Lab Cost'}</th>
-                <th className="px-6 py-3.5 text-end font-bold">{isAr ? 'الصافي' : 'Net'}</th>
-                <th className="px-6 py-3.5 text-center font-bold">{isAr ? 'النسبة %' : 'Rate %'}</th>
-                <th className="px-6 py-3.5 text-end font-bold">{isAr ? 'المستحق' : 'Payout'}</th>
+                <th className="px-6 py-3.5 text-start font-bold">{isAr ? 'البند المالي' : 'Financial Line'}</th>
+                <th className="px-6 py-3.5 text-start font-bold">{isAr ? 'التفاصيل' : 'Details'}</th>
+                <th className="px-6 py-3.5 text-end font-bold">{isAr ? 'القيمة' : 'Amount'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {doctors.map((doc) => {
-                const docTrs = allTreatments.filter((t) => t.doctorId === doc.id);
-                const gross = docTrs.reduce((s, t) => s + t.price, 0);
-                const labs = docTrs.reduce((s, t) => s + t.labCost, 0);
-                const net = Math.max(0, gross - labs);
-                const payout = Math.round((net * doc.commissionRate) / 100);
+              {(() => {
+                const grossProduction = allTreatments.reduce((s, t) => s + t.price, 0);
+                const totalLabDeduction = allTreatments.reduce((s, t) => s + t.labCost, 0);
+                const netProfit = Math.max(0, totalIn - totalLabDeduction - totalExp);
                 return (
-                  <tr key={doc.id} className="hover:bg-slate-50/60">
-                    <td className="px-6 py-4">
-                      <div className="font-bold text-slate-900">
-                        {isAr ? doc.nameAr : doc.nameEn}
-                      </div>
-                      <div className="text-xs text-slate-500">
-                        {isAr ? doc.specialtyAr : doc.specialtyEn}
-                      </div>
-                    </td>
-                    <td className="tabular-nums px-6 py-4 text-end font-semibold text-slate-800">
-                      {formatEGP(gross)}
-                    </td>
-                    <td className="tabular-nums px-6 py-4 text-end text-red-600">
-                      -{formatEGP(labs)}
-                    </td>
-                    <td className="tabular-nums px-6 py-4 text-end font-bold text-slate-900">
-                      {formatEGP(net)}
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <div className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1">
-                        <input
-                          type="number"
-                          min={0}
-                          max={100}
-                          value={doc.commissionRate}
-                          onChange={(e) =>
-                            onUpdateDoctorRate(doc.id, Number(e.target.value))
-                          }
-                          className="tabular-nums w-11 bg-transparent text-center font-extrabold text-blue-600 outline-none"
-                        />
-                        <span className="text-slate-400">%</span>
-                      </div>
-                    </td>
-                    <td className="tabular-nums px-6 py-4 text-end text-base font-extrabold text-emerald-600">
-                      {formatEGP(payout)}
-                    </td>
-                  </tr>
+                  <>
+                    <tr>
+                      <td className="px-6 py-4 font-bold text-slate-900">
+                        {isAr ? 'إجمالي خطط العلاج المسجلة' : 'Total Billed Production'}
+                      </td>
+                      <td className="px-6 py-4 text-xs text-slate-500">
+                        {allTreatments.length} {isAr ? 'إجراءات طبية' : 'recorded procedures'}
+                      </td>
+                      <td className="tabular-nums px-6 py-4 text-end font-bold text-slate-900">
+                        {formatEGP(grossProduction)}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="px-6 py-4 font-bold text-slate-900">
+                        {isAr ? 'إجمالي المتحصلات الفعلية' : 'Total Collected Cash / InstaPay / Card'}
+                      </td>
+                      <td className="px-6 py-4 text-xs text-slate-500">
+                        {allPayments.length} {isAr ? 'دفعات محصلة' : 'payments received'}
+                      </td>
+                      <td className="tabular-nums px-6 py-4 text-end font-bold text-blue-600">
+                        {formatEGP(totalIn)}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="px-6 py-4 font-bold text-slate-900">
+                        {isAr ? 'تكلفة معامل التركيبات' : 'External Dental Lab Costs'}
+                      </td>
+                      <td className="px-6 py-4 text-xs text-slate-500">
+                        {isAr ? 'زيركون، إيماكس، تركيبات زرعات' : 'Zirconia, E-Max & implant prosthetics'}
+                      </td>
+                      <td className="tabular-nums px-6 py-4 text-end font-bold text-red-600">
+                        -{formatEGP(totalLabDeduction)}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="px-6 py-4 font-bold text-slate-900">
+                        {isAr ? 'مصروفات العيادة التشغيلية' : 'Clinic Operating Expenses'}
+                      </td>
+                      <td className="px-6 py-4 text-xs text-slate-500">
+                        {expenses.length} {isAr ? 'بنود مصروفات' : 'expense entries'}
+                      </td>
+                      <td className="tabular-nums px-6 py-4 text-end font-bold text-red-600">
+                        -{formatEGP(totalExp)}
+                      </td>
+                    </tr>
+                    <tr className="bg-emerald-50/50">
+                      <td className="px-6 py-4 font-extrabold text-slate-900">
+                        {isAr ? 'صافي ربح العيادة الفعلي' : 'Net Clinic Profit'}
+                      </td>
+                      <td className="px-6 py-4 text-xs font-semibold text-emerald-700">
+                        {isAr ? 'المتحصلات − المعامل − المصروفات' : 'Collected − Labs − Expenses'}
+                      </td>
+                      <td className="tabular-nums px-6 py-4 text-end text-base font-extrabold text-emerald-700">
+                        {formatEGP(netProfit)}
+                      </td>
+                    </tr>
+                  </>
                 );
-              })}
+              })()}
             </tbody>
           </table>
         </div>

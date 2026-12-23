@@ -4,8 +4,10 @@ import {
   ArrowRight,
   Calendar,
   Check,
+  Cloud,
   Copy,
   FlaskConical,
+  HardDrive,
   HeartPulse,
   LayoutDashboard,
   MessageSquare,
@@ -16,7 +18,8 @@ import {
 import { DemoTab, Lang } from '../types/dental';
 import { BRAND_CONFIG } from '../config/brand';
 import {
-  MARKET_COMPARISON_ROWS,
+  DEPLOYMENT_COMPARISON,
+  MARKET_ALTERNATIVES,
   OPTIONAL_ADDONS,
   PACKAGE_TIERS,
 } from '../data/showcaseContent';
@@ -32,17 +35,6 @@ export const ShowcaseView: React.FC<ShowcaseViewProps> = ({
 }) => {
   const isAr = lang === 'ar';
   const ArrowIcon = isAr ? ArrowLeft : ArrowRight;
-
-  // ROI Calculator
-  const [doctorsCount, setDoctorsCount] = useState(2);
-  const [branchesCount, setBranchesCount] = useState(1);
-  const [noShowsSaved, setNoShowsSaved] = useState(6);
-
-  const localSaas3Year = Math.round(
-    (10000 + (branchesCount - 1) * 3000 + (doctorsCount - 1) * 1000) * 3.3
-  );
-  const usdSaas3Year = Math.round(59 * 50 * 12 * 3 * branchesCount);
-  const recoveredYearly = noShowsSaved * 1200 * 12;
 
   // Package Selection
   const [selectedTierId, setSelectedTierId] = useState<
@@ -93,10 +85,10 @@ export const ShowcaseView: React.FC<ShowcaseViewProps> = ({
     {
       tab: 'appointments',
       icon: <Calendar className="h-5 w-5" />,
-      title: { ar: 'جدول الكراسي والمواعيد', en: 'Multi-Chair Schedule' },
+      title: { ar: 'جدول المواعيد والانتظار اليومي', en: 'Daily Schedule & Queue' },
       desc: {
-        ar: 'تنظيم مواعيد العيادة حسب الكرسي والطبيب مع مؤشر وصول شغل المعمل وتذكيرات الواتساب.',
-        en: 'Clean chair-by-chair daily schedule with lab arrival indicators and direct WhatsApp reminders.',
+        ar: 'تنظيم مواعيد العيادة بالساعة بدون تعارض مع مؤشر وصول شغل المعمل وتذكيرات الواتساب.',
+        en: 'Clean hourly appointment schedule with lab arrival indicators and direct WhatsApp reminders.',
       },
     },
     {
@@ -120,10 +112,10 @@ export const ShowcaseView: React.FC<ShowcaseViewProps> = ({
     {
       tab: 'finance',
       icon: <Wallet className="h-5 w-5" />,
-      title: { ar: 'الخزنة ونسب الأطباء', en: 'Cash Drawer & Doctor Splits' },
+      title: { ar: 'الخزنة وصافي أرباح العيادة', en: 'Cash Drawer & Net Profit' },
       desc: {
-        ar: 'تقفيل يومي (كاش / إنستاباي / فيزا) وحساب تلقائي لمستحقات كل طبيب بعد خصم المعمل.',
-        en: 'Daily Cash, InstaPay & Card reconciliation with automated net-after-lab doctor commissions.',
+        ar: 'تقفيل يومي (كاش / إنستاباي / فيزا) وحساب صافي ربح العيادة تلقائياً بعد خصم المعامل والمصروفات.',
+        en: 'Daily Cash, InstaPay & Card reconciliation with automated net profit after lab & operating costs.',
       },
     },
     {
@@ -190,8 +182,8 @@ export const ShowcaseView: React.FC<ShowcaseViewProps> = ({
 
           <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
             {isAr
-              ? 'كل ما تحتاجه عيادة الأسنان في مكان واحد: جدول الكراسي، خريطة الأسنان التفاعلية، الأقساط والدفعات، معامل التركيبات، المخزن بالصلاحية، وحساب نسب الأطباء — بدون اشتراكات سنوية متزايدة.'
-              : 'Everything a modern dental clinic needs in one clear workspace: chair scheduling, FDI tooth charting, installment billing, lab tracking, expiry inventory, and doctor commissions — with full data ownership.'}
+              ? 'مصمم خصيصاً لعيادة طبيب واحد (كرسي واحد) بدون تعقيد: جدول المواعيد اليومي، خريطة الأسنان التفاعلية، الأقساط والدفعات، معامل التركيبات، المخزن بالصلاحية، وصافي أرباح العيادة — بدون اشتراكات سنوية متزايدة.'
+              : 'Tailored for a solo 1-chair dental practice without clutter: daily appointment schedule, FDI tooth charting, installment billing, lab tracking, expiry inventory, and net clinic profit — with full data ownership.'}
           </p>
 
           <div className="no-print mt-9 flex flex-wrap items-center justify-center gap-3.5">
@@ -283,56 +275,73 @@ export const ShowcaseView: React.FC<ShowcaseViewProps> = ({
         </div>
       </section>
 
-      {/* MARKET COMPARISON & 3-YEAR CALCULATOR */}
+      {/* FULL MARKET ALTERNATIVES BREAKDOWN & ROI CALCULATOR */}
       <section className="border-y border-slate-200/80 bg-white py-20">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="max-w-2xl">
+          <div className="max-w-3xl">
             <p className="text-sm font-bold text-blue-600">
-              {isAr ? 'مقارنة السوق المصري' : 'Market Comparison'}
+              {isAr ? 'دراسة السوق المصري (البدائل الحقيقية وأسعارها)' : 'Egyptian Market Benchmark (Real Alternatives & Pricing)'}
             </p>
             <h2 className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">
               {isAr
-                ? 'ليه الامتلاك الدائم أوفر من الاشتراكات الجاهزة؟'
-                : 'Why one-time ownership beats recurring SaaS fees'}
+                ? 'مقارنة شاملة لكل البرامج المتاحة في السوق مقابل نظامنا الخاص'
+                : 'Transparent comparison of every real market option vs. our custom system'}
             </h2>
+            <p className="mt-2 text-sm text-slate-600">
+              {isAr
+                ? 'نظرة واضحة ومحايدة على أشهر الأنظمة المتاحة لعيادات الأسنان في مصر من حيث التكلفة والمميزات ونقاط الضعف.'
+                : 'An objective look at the leading dental software options available in Egypt, their pricing, strengths, and limitations.'}
+            </p>
           </div>
 
           <div className="mt-10 overflow-x-auto rounded-2xl border border-slate-200">
-            <table className="w-full min-w-[700px] border-collapse text-start text-sm">
+            <table className="w-full min-w-[820px] border-collapse text-start text-sm">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
                   <th className="px-5 py-4 text-start font-bold">
-                    {isAr ? 'المعيار' : 'Criteria'}
-                  </th>
-                  <th className="bg-blue-50/70 px-5 py-4 text-start font-extrabold text-blue-700">
-                    {isAr ? 'النظام المقترح (تملك دائم)' : 'Our Custom System'}
+                    {isAr ? 'البرنامج / الخيار' : 'Platform / Option'}
                   </th>
                   <th className="px-5 py-4 text-start font-bold">
-                    {isAr
-                      ? 'برامج محلية (Dentolize / ثنايا)'
-                      : 'Local SaaS (Dentolize / Thanaya)'}
+                    {isAr ? 'التسعير في السوق' : 'Market Pricing'}
                   </th>
                   <th className="px-5 py-4 text-start font-bold">
-                    {isAr
-                      ? 'برامج عالمية (DodoDentist)'
-                      : 'Global USD SaaS (DodoDentist)'}
+                    {isAr ? 'أبرز المميزات' : 'Key Strengths'}
+                  </th>
+                  <th className="px-5 py-4 text-start font-bold">
+                    {isAr ? 'العيوب / القيود' : 'Limitations'}
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {MARKET_COMPARISON_ROWS.map((row, idx) => (
-                  <tr key={idx}>
-                    <td className="px-5 py-4 font-bold text-slate-900">
-                      {row.criterion[lang]}
+                {MARKET_ALTERNATIVES.map((alt, idx) => (
+                  <tr
+                    key={idx}
+                    className={
+                      alt.isOurs
+                        ? 'bg-blue-50/55'
+                        : 'hover:bg-slate-50/70'
+                    }
+                  >
+                    <td className="px-5 py-4 align-top">
+                      <div
+                        className={`font-extrabold ${
+                          alt.isOurs ? 'text-blue-700' : 'text-slate-900'
+                        }`}
+                      >
+                        {alt.name[lang]}
+                      </div>
+                      <div className="mt-0.5 text-xs text-slate-500">
+                        {alt.type[lang]}
+                      </div>
                     </td>
-                    <td className="bg-blue-50/35 px-5 py-4 font-bold text-slate-900">
-                      {row.custom[lang]}
+                    <td className="px-5 py-4 align-top font-semibold text-slate-800">
+                      {alt.pricing[lang]}
                     </td>
-                    <td className="px-5 py-4 text-slate-600">
-                      {row.localSaas[lang]}
+                    <td className="px-5 py-4 align-top text-slate-700">
+                      {alt.pros[lang]}
                     </td>
-                    <td className="px-5 py-4 text-slate-600">
-                      {row.globalSaas[lang]}
+                    <td className="px-5 py-4 align-top text-slate-600">
+                      {alt.cons[lang]}
                     </td>
                   </tr>
                 ))}
@@ -340,126 +349,110 @@ export const ShowcaseView: React.FC<ShowcaseViewProps> = ({
             </table>
           </div>
 
-          {/* Spacious ROI Calculator */}
-          <div className="mt-10 grid items-center gap-8 rounded-2xl border border-slate-200 bg-[#F5F7FB] p-6 sm:p-8 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <h3 className="text-lg font-extrabold text-slate-900">
-                {isAr
-                  ? 'حاسبة التكلفة والتوفير على 3 سنوات'
-                  : '3-Year Cost & ROI Estimator'}
-              </h3>
-              <p className="mt-1.5 text-sm text-slate-600">
-                {isAr
-                  ? 'عدّل حجم العيادة لمقارنة التكلفة التراكمية.'
-                  : 'Adjust clinic size to compare 3-year total cost.'}
+          {/* CLOUD VS ON-PREMISE DEPLOYMENT COMPARISON */}
+          <div className="mt-16">
+            <div className="max-w-3xl">
+              <p className="text-sm font-bold text-blue-600">
+                {isAr ? 'خيارات استضافة وتشغيل النظام' : 'Deployment Architecture Options'}
               </p>
-
-              <div className="mt-6 space-y-5">
-                <div>
-                  <div className="mb-2 flex justify-between text-sm">
-                    <span className="font-semibold text-slate-700">
-                      {isAr ? 'عدد الأطباء' : 'Doctors'}
-                    </span>
-                    <span className="tabular-nums font-extrabold text-blue-600">
-                      {doctorsCount}
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={1}
-                    max={8}
-                    value={doctorsCount}
-                    onChange={(e) => setDoctorsCount(Number(e.target.value))}
-                    className="h-2 w-full cursor-pointer accent-blue-600"
-                  />
-                </div>
-                <div>
-                  <div className="mb-2 flex justify-between text-sm">
-                    <span className="font-semibold text-slate-700">
-                      {isAr ? 'عدد الفروع' : 'Branches'}
-                    </span>
-                    <span className="tabular-nums font-extrabold text-blue-600">
-                      {branchesCount}
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={1}
-                    max={4}
-                    value={branchesCount}
-                    onChange={(e) => setBranchesCount(Number(e.target.value))}
-                    className="h-2 w-full cursor-pointer accent-blue-600"
-                  />
-                </div>
-                <div>
-                  <div className="mb-2 flex justify-between text-sm">
-                    <span className="font-semibold text-slate-700">
-                      {isAr ? 'مواعيد منقذة شهرياً بواتساب' : 'No-shows prevented / mo'}
-                    </span>
-                    <span className="tabular-nums font-extrabold text-blue-600">
-                      {noShowsSaved}
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={2}
-                    max={20}
-                    value={noShowsSaved}
-                    onChange={(e) => setNoShowsSaved(Number(e.target.value))}
-                    className="h-2 w-full cursor-pointer accent-blue-600"
-                  />
-                </div>
-              </div>
+              <h2 className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">
+                {isAr
+                  ? 'الفرق بين التشغيل السحابي (Cloud) والمحلي داخل العيادة (On-Premise)'
+                  : 'Cloud Hosting vs. Local On-Premise Installation'}
+              </h2>
+              <p className="mt-2 text-sm text-slate-600">
+                {isAr
+                  ? 'نفس النظام بنفس الإمكانيات يمكن تشغيله بأي من الطريقتين حسب تفضيل د. أحمد عمرو وظروف الإنترنت بالعيادة.'
+                  : 'The exact same system can be deployed either in the cloud or locally inside your clinic.'}
+              </p>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
-              <div className="card-surface p-5">
-                <div className="text-sm font-semibold text-slate-500">
-                  {isAr ? 'باقة Pro (مرة واحدة)' : 'Custom Pro (One-Time)'}
-                </div>
-                <div className="tabular-nums mt-2 text-2xl font-extrabold text-blue-600">
-                  {formatEGP(BRAND_CONFIG.pricing.pro)}
-                </div>
-                <div className="mt-1 text-xs text-slate-500">
-                  {isAr ? 'ملكية كاملة بدون اشتراك سنوي' : 'Full ownership, zero seat fees'}
-                </div>
-              </div>
+            <div className="mt-8 grid gap-6 lg:grid-cols-2">
+              {DEPLOYMENT_COMPARISON.map((opt) => (
+                <div
+                  key={opt.id}
+                  className={`flex flex-col justify-between rounded-2xl border p-7 ${
+                    opt.recommended
+                      ? 'border-blue-600 bg-blue-50/25 shadow-sm'
+                      : 'border-slate-200 bg-white'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div
+                          className={`flex h-11 w-11 items-center justify-center rounded-xl ${
+                            opt.recommended
+                              ? 'bg-blue-600 text-white'
+                              : 'bg-slate-100 text-slate-700'
+                          }`}
+                        >
+                          {opt.id === 'cloud' ? (
+                            <Cloud className="h-5 w-5" />
+                          ) : (
+                            <HardDrive className="h-5 w-5" />
+                          )}
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-extrabold text-slate-900">
+                            {opt.title[lang]}
+                          </h3>
+                          <p className="text-xs text-slate-500">
+                            {opt.subtitle[lang]}
+                          </p>
+                        </div>
+                      </div>
+                      {opt.recommended && (
+                        <span className="shrink-0 rounded-full bg-blue-600 px-3 py-1 text-xs font-bold text-white">
+                          {isAr ? 'موصى به' : 'Recommended'}
+                        </span>
+                      )}
+                    </div>
 
-              <div className="card-surface p-5">
-                <div className="text-sm font-semibold text-slate-500">
-                  {isAr ? 'اشتراك محلي (3 سنوات)' : 'Local SaaS (3 Years)'}
-                </div>
-                <div className="tabular-nums mt-2 text-2xl font-extrabold text-slate-900">
-                  {formatEGP(localSaas3Year)}
-                </div>
-                <div className="mt-1 text-xs text-slate-500">
-                  {isAr ? 'يستمر الدفع سنوياً' : 'Recurring indefinitely'}
-                </div>
-              </div>
+                    <p className="mt-4 rounded-xl bg-slate-50 p-3.5 text-sm text-slate-700">
+                      {opt.howItWorks[lang]}
+                    </p>
 
-              <div className="card-surface p-5">
-                <div className="text-sm font-semibold text-slate-500">
-                  {isAr ? 'اشتراك عالمي بالدولار (3 سنوات)' : 'Global USD SaaS (3 Years)'}
-                </div>
-                <div className="tabular-nums mt-2 text-2xl font-extrabold text-slate-900">
-                  {formatEGP(usdSaas3Year)}
-                </div>
-                <div className="mt-1 text-xs text-slate-500">
-                  {isAr ? 'متأثر بسعر الصرف' : 'Exposed to USD rate'}
-                </div>
-              </div>
+                    <div className="mt-5">
+                      <div className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+                        {isAr ? 'المميزات' : 'Advantages'}
+                      </div>
+                      <ul className="mt-2.5 space-y-2">
+                        {opt.pros.map((p, i) => (
+                          <li
+                            key={i}
+                            className="flex items-start gap-2.5 text-sm text-slate-700"
+                          >
+                            <Check className="mt-1 h-4 w-4 shrink-0 text-emerald-600" />
+                            <span>{p[lang]}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
 
-              <div className="rounded-2xl bg-slate-900 p-5 text-white">
-                <div className="text-sm font-semibold text-slate-300">
-                  {isAr ? 'إيراد سنوي مسترد من تقليل الغياب' : 'Recovered Annual Revenue'}
+                    <div className="mt-5">
+                      <div className="text-xs font-extrabold uppercase tracking-wider text-amber-700">
+                        {isAr ? 'نقاط يجب مراعاتها' : 'Considerations'}
+                      </div>
+                      <ul className="mt-2.5 space-y-2">
+                        {opt.considerations.map((c, i) => (
+                          <li
+                            key={i}
+                            className="flex items-start gap-2.5 text-sm text-slate-600"
+                          >
+                            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                            <span>{c[lang]}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 border-t border-slate-200/80 pt-4 text-xs font-bold text-slate-600">
+                    {opt.costNote[lang]}
+                  </div>
                 </div>
-                <div className="tabular-nums mt-2 text-2xl font-extrabold text-white">
-                  +{formatEGP(recoveredYearly)}
-                </div>
-                <div className="mt-1 text-xs text-slate-400">
-                  {isAr ? 'بمتوسط 1,200 ج.م للزيارة' : 'At 1,200 EGP average visit'}
-                </div>
-              </div>
+              ))}
             </div>
           </div>
         </div>
